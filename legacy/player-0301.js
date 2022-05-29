@@ -177,7 +177,8 @@ module.exports = class Player extends Majiang.Player {
         for (let p of this.get_dapai(this.shoupai)) {
             if (! dapai) dapai = p;
             let shoupai = this.shoupai.clone().dapai(p);
-            if (Majiang.Util.xiangting(shoupai) > n_xiangting) continue;
+            if (n_xiangting > 2 && this.xiangting(shoupai) > n_xiangting ||
+                Majiang.Util.xiangting(shoupai) > n_xiangting) continue;
 
             let ev = this.eval_shoupai(shoupai, paishu);
             let x  = 1 - this._suanpai.paijia(p) / 100 + ev;
@@ -215,7 +216,7 @@ module.exports = class Player extends Majiang.Player {
             for (let n of [ zhuangfeng + 1, menfeng + 1, 5, 6, 7 ]) {
                 if      (shoupai._bingpai.z[n] >= 3) n_fanpai++;
                 else if (shoupai._bingpai.z[n] == 2
-                         && suanpai._paishu.z[n])    back = n;
+                         && suanpai._paishu.z[n])    back = 'z'+n+n+n+'+';
                 for (let m of shoupai._fulou) {
                     if (m[0] == 'z' && m[1] == n) n_fanpai++;
                 }
@@ -223,7 +224,8 @@ module.exports = class Player extends Majiang.Player {
             if (n_fanpai) return Majiang.Util.xiangting(shoupai);
             if (back) {
                 let new_shoupai = shoupai.clone();
-                new_shoupai._bingpai.z[back] = 3;
+                new_shoupai.fulou(back, false);
+                new_shoupai._zimo = null;
                 return Majiang.Util.xiangting(new_shoupai) + 1;
             }
             return Infinity;
