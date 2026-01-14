@@ -4,3 +4,4 @@ coverage/
 log*
 shan
 bin
+shan.json.gz
