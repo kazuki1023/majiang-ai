@@ -118,7 +118,9 @@ module.exports = class Player extends Majiang.Player {
 
     select_fulou(dapai) {
 
+        // シャンテン数を計算する
         let n_xiangting = this.xiangting(this.shoupai);
+        // リーチ者がいる場合はテンパイとならない副露はしない
         if (this._model.shoupai.find(s=>s.lizhi) && n_xiangting > 1) return;
 
         let d = ['','+','=','-'][(4 + this._model.lunban - this._menfeng) % 4];
@@ -369,6 +371,7 @@ module.exports = class Player extends Majiang.Player {
         if (n_xiangting == -1) {
             rv = this.get_defen(shoupai);
         }
+        // 打牌可能な牌姿の場合
         else if (shoupai._zimo) {
             for (let p of this.get_dapai(shoupai)) {
                 let new_shoupai = shoupai.clone().dapai(p);
@@ -433,19 +436,26 @@ module.exports = class Player extends Majiang.Player {
 
     eval_fulou(shoupai, p, paishu) {
 
+        // シャンテン数を計算する
         let n_xiangting = Majiang.Util.xiangting(shoupai);
 
+        // ポンが可能な面子についてポン後の最大の評価値を取得する
         let peng_max = 0;
         for (let m of this.get_peng_mianzi(shoupai, p+'+')) {
+            // ポンする
             let new_shoupai = shoupai.clone().fulou(m);
             if (Majiang.Util.xiangting(new_shoupai) >= n_xiangting) continue;
+            // シャンテン数が進む場合にのみ最大の評価値を取得する
             peng_max = Math.max(this.eval_shoupai(new_shoupai, paishu),
                                 peng_max);
         }
 
+        // チーが可能な面子についてチー後の最大の評価値を取得する
         let chi_max = 0;
         for (let m of this.get_chi_mianzi(shoupai, p+'-')) {
+            // チーする
             let new_shoupai = shoupai.clone().fulou(m);
+            // シャンテン数が進む場合にのみ最大の評価値を取得する
             if (Majiang.Util.xiangting(new_shoupai) >= n_xiangting) continue;
             chi_max  = Math.max(this.eval_shoupai(new_shoupai, paishu),
                                 chi_max);

@@ -128,14 +128,18 @@ module.exports = class Player extends Majiang.Player {
         let d = ['','+','=','-'][(4 + this._model.lunban - this._menfeng) % 4];
         let p = dapai.p.substr(0,2) + d;
 
+        // 2シャンテン以降の牌姿の評価値で副露判断をする
         if (n_xiangting < 3) {
 
+            // 大明槓・ポン・チー可能な面子一覧を取得する
             let mianzi = this.get_gang_mianzi(this.shoupai, p)
                             .concat(this.get_peng_mianzi(this.shoupai, p))
                             .concat(this.get_chi_mianzi(this.shoupai, p));
+            // 副露できない場合は処理を終える
             if (! mianzi.length) return;
 
             let fulou;
+            // 牌姿一覧を取得する
             let paishu = this._suanpai.paishu_all();
             let max    = this.eval_shoupai(this.shoupai, paishu, '');
             for (let m of mianzi) {
@@ -154,9 +158,11 @@ module.exports = class Player extends Majiang.Player {
             return fulou;
         }
         else {
-
+            // 3シャンテン以前はシャンテン数で副露判断をする
+            // 約ありのシャンテン数を計算する
             n_xiangting = this.xiangting(this.shoupai);
 
+            // ポン・チーすべきか判断する
             for (let m of this.get_peng_mianzi(this.shoupai, p)
                             .concat(this.get_chi_mianzi(this.shoupai, p)))
             {
@@ -184,7 +190,8 @@ module.exports = class Player extends Majiang.Player {
             }
         }
         else {
-
+            // 3シャンテン以前はシャンテン数でカンを判断する
+            // 約ありのシャンテン数を計算する
             n_xiangting = this.xiangting(this.shoupai);
 
             for (let m of this.get_gang_mianzi(this.shoupai)) {

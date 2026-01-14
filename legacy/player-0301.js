@@ -12,6 +12,7 @@
 const Majiang = require('@kobalab/majiang-core');
 const SuanPai = require('./suanpai-0301');
 
+// 赤牌を追加する
 function add_hongpai(tingpai) {
     let pai = [];
     for (let p of tingpai) {
@@ -315,6 +316,7 @@ module.exports = class Player extends Majiang.Player {
                 paistr = paistr.replace(/^([^\*\,]*)(.*)$/, `$1${rongpai}$2`);
         if (this._defen_cache[paistr] != null) return this._defen_cache[paistr];
 
+        // 和了打点の計算条件を設定する
         let param = {
             rule:       this._rule,
             zhuangfeng: this._model.zhuangfeng,
@@ -323,6 +325,7 @@ module.exports = class Player extends Majiang.Player {
             baopai:     this.shan.baopai,
             jicun:      { changbang: 0, lizhibang: 0 }
         };
+        // 和了打点を計算する
         let hule = Majiang.Util.hule(shoupai, rongpai, param);
 
         this._defen_cache[paistr] = hule.defen;
@@ -337,7 +340,8 @@ module.exports = class Player extends Majiang.Player {
         let rv = 0;
         let n_xiangting = Majiang.Util.xiangting(shoupai);
 
-        if (n_xiangting == -1) {
+        // 評価値を計算する
+        if (n_xiangting == -1) { // 和了形なら和了打点を評価値とする
             rv = this.get_defen(shoupai);
         }
         else if (shoupai._zimo) {
@@ -345,11 +349,14 @@ module.exports = class Player extends Majiang.Player {
                 let new_shoupai = shoupai.clone().dapai(p);
                 if (Majiang.Util.xiangting(new_shoupai) > n_xiangting) continue;
 
+                // 打牌後の牌姿の評価値を求める
                 let ev = this.eval_shoupai(new_shoupai, paishu);
 
+                // 最大の評価値を選択する
                 if (ev > rv) rv = ev;
             }
         }
+        // 2シャンテン以降
         else if (n_xiangting < 3) {
             for (let p of add_hongpai(Majiang.Util.tingpai(shoupai))) {
                 if (paishu[p] == 0) continue;

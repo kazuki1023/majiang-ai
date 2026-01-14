@@ -186,10 +186,12 @@ module.exports = class Player extends Majiang.Player {
             if (n_xiangting > 2 && this.xiangting(shoupai) > n_xiangting ||
                 Majiang.Util.xiangting(shoupai) > n_xiangting)
             {
+                // 1シャンテン以降はシャンテン戻しを検討するため、backtrackに追加する
                 if (n_xiangting < 2) backtrack.push(p);
                 continue;
             }
 
+            // 牌姿の評価値を計算する
             let ev = this.eval_shoupai(shoupai, paishu);
 
             let n_tingpai = Majiang.Util.tingpai(shoupai)
@@ -204,6 +206,7 @@ module.exports = class Player extends Majiang.Player {
         }
         let tmp_max = max;
 
+        // シャンテン戻しとなる牌について評価値を計算する
         for (let p of backtrack) {
             let shoupai = this.shoupai.clone().dapai(p);
             let n_tingpai = Majiang.Util.tingpai(shoupai)
@@ -212,6 +215,11 @@ module.exports = class Player extends Majiang.Player {
             if (n_tingpai < min_tingpai) continue;
 
             let back = p[0] + (+p[1]||5);
+            // 有効牌の待ち数を取得して、枝刈りを行う
+            // シャンテン戻しの大半は悪手。待ちが広いこと。戻し後の手牌の評価値が高くて初めてシャンテン戻しする価値がある
+            // 前者は事前に知れるので、計算する
+            // シャンテン戻しとなる牌での評価値を求める際に有効牌の枚数を計算。
+            // 有効牌の枚数が「裁量ケースの待ちの広さ」×6未満の牌は評価値を計算しないようにする
             let ev = this.eval_backtrack(shoupai, paishu, back, tmp_max * 2);
 
             if (ev - max > 0.0000001) {
@@ -410,6 +418,7 @@ module.exports = class Player extends Majiang.Player {
         return rv;
     }
 
+    // backはシャンテン戻しのときに打牌した牌
     eval_backtrack(shoupai, paishu, back, min) {
 
         let n_xiangting = Majiang.Util.xiangting(shoupai);
@@ -425,8 +434,11 @@ module.exports = class Player extends Majiang.Player {
             let ev = this.eval_shoupai(new_shoupai, paishu, back);
 
             paishu[p]++;
+            // minを超えた値の評価値のみ
+            // 評価数×牌数の総和を取る
             if (ev - min > 0.0000001) rv += ev * paishu[p];
         }
+        // シャンテン数で傾斜をかける
         return rv / width[n_xiangting];
     }
 }

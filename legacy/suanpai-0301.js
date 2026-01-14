@@ -92,10 +92,12 @@ module.exports = class SuanPai {
         this.decrease(kaigang.baopai);
     }
 
+    // 現在の残り牌数を返す
     paishu_all() {
         let paishu = {};
         for (let s of ['m','p','s','z']) {
             for (let n of s == 'z' ? [1,2,3,4,5,6,7] : [0,1,2,3,4,5,6,7,8,9]) {
+                // 評価値計算の際には赤牌を区別するので、赤牌を含めない5の枚数を返す
                 paishu[s+n] = n == 5 ? this._paishu[s][5] - this._paishu[s][0]
                                      : this._paishu[s][n];
             }

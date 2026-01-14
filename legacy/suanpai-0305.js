@@ -156,6 +156,7 @@ module.exports = class SuanPai {
 
     make_paijia(shoupai) {
 
+        // それぞれの色と字牌、風牌、三元牌の枚数をカウントする
         let n_suit = {};
         for (let s of ['m','p','s','z']) {
             n_suit[s] = shoupai._bingpai[s].slice(1).reduce((x, y)=> x + y);
@@ -171,11 +172,16 @@ module.exports = class SuanPai {
         let paijia = {};
 
         return (p)=> paijia[p] ?? ( paijia[p] = this.paijia(p)
+                    // 風牌、三元牌の枚数によって評価値を修正する
+                    // 風牌が9枚以上なら、8倍
                     * (  p.match(/^z[1234]/) && n_sifeng  >= 9 ? 8
                        : p.match(/^z[567]/)  && n_sanyuan >= 6 ? 8
+                       // 三元牌が6枚以上なら三元牌の価値は8倍
                        : p[0] == 'z'
                             && Math.max(...['m','p','s'].map(s=>n_suit[s]))
+                            // 1色と字牌が10枚以上なら字牌の価値を4倍
                                       + n_suit.z >= 10         ? 4
+                        // 1色と字牌が10枚以上：その他の数牌の価値を2倍
                        : n_suit[p[0]] + n_suit.z >= 10         ? 2
                        :                                         1  ) );
     }
