@@ -134,12 +134,15 @@ module.exports = class Player extends Majiang.Player {
 
     select_fulou(dapai, info) {
 
+        // シャンテン数を計算する
         let n_xiangting = Majiang.Util.xiangting(this.shoupai);
+        // リーチ者がいる場合は3シャンテン以前は副露しない
         if (this._model.shoupai.find(s=>s.lizhi) && n_xiangting >= 3) return;
 
         let d = ['','+','=','-'][(4 + this._model.lunban - this._menfeng) % 4];
         let p = dapai.p.substr(0,2) + d;
 
+        // 2シャンテン以前は牌姿の評価値で副露判断をする
         if (n_xiangting < 3) {
 
             let mianzi = this.get_gang_mianzi(this.shoupai, p)
@@ -158,14 +161,20 @@ module.exports = class Player extends Majiang.Player {
                 });
             }
 
+            // すべての可能な副露について評価値を計算する
             for (let m of mianzi) {
+                // 副露後の手牌を作成する
                 let shoupai = this.shoupai.clone().fulou(m);
+                // 副露後のシャンテン数を計算する
                 let x = Majiang.Util.xiangting(shoupai);
+                // 3シャンテン以前の場合はスキップする
                 if (x >= 3) continue;
 
+                // 副露後の牌姿の評価値を計算する
                 let ev = this.eval_shoupai(shoupai, paishu);
 
                 if (info && ev > 0) {
+                    // 副露後の牌姿の評価値を保存する
                     info.push({
                         m: m, n_xiangting: x, ev: ev,
                         shoupai: shoupai.toString()
@@ -173,7 +182,10 @@ module.exports = class Player extends Majiang.Player {
                 }
 
                 if (this._model.shoupai.find(s=>s.lizhi)) {
+                    // リーチ者がいる場合テンパイするか、評価値が1200以上にならない場合は副露しない
                     if (x  > 0 && ev < 1200) continue;
+                    // テンパイしても評価値が500以上にならないなら副露しない
+                    // 子の場合、有効牌4枚以下ののみ手テンパイ、親の場合は3枚以下の場合に限定されるので基本的にボンテン、チーテンは取って良い。
                     if (x == 0 && ev <  500) continue;
                 }
 
@@ -346,10 +358,19 @@ module.exports = class Player extends Majiang.Player {
                 }
             }
 
+            // スジ以下の危険度の牌がある場合
             if (min < 6) {
+                // 安全牌がない場合は押す
+                // 3シャンテン以前のときは最も安全な牌だけを切る
                 if (n_xiangting  > 2 &&              weixian[p] > min) continue;
+                // 1シャンテン以前で評価値が300未満のときはもっとも安全な牌だけを切る
+                // 好形と愚形の閾値を300に設定した。300以上は回し打ち、未満だったらベタオリ
                 if (n_xiangting  > 0 && ev <  300 && weixian[p] > min) continue;
+                // 1シャンテン以前は評価値1200未満のときは無スジを切らない
+                // 超好形と好形の閾値を1200に設定した。1200以上の場合は全押し
                 if (n_xiangting  > 0 && ev < 1200 && weixian[p] >   5) continue;
+                // テンパイしていても評価値200未満のときは無スジを切らない
+                // 超好形と好形の閾値を200に設定した。200以上の場合は全押し
                 if (n_xiangting == 0 && ev <  200 && weixian[p] >   5) continue;
             }
 
@@ -401,6 +422,8 @@ module.exports = class Player extends Majiang.Player {
             }
         }
 
+        // テンパイしても評価値200未満あらリーチをしない
+        // その後危険牌を引いて降りることを想定して
         if (this.select_lizhi(dapai) && max >= 200) dapai += '*';
         return dapai;
     }

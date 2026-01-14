@@ -293,12 +293,15 @@ module.exports = class Player extends Majiang.Player {
             }
             return weixian;
         };
+        // anquan: 危険度最小の牌、min: その危険度
+        // weixian: 各牌の危険度
         let anquan, min = Infinity;
         let weixian;
+        // リーチ者がいる場合は危険度を計算する
         if (this._model.shoupai.find(s=>s.lizhi)) {
             weixian = {};
             for (let p of this.get_dapai(this.shoupai)) {
-                weixian[p] = suan_weixian(p);
+                weixian[p] = suan_weixian(p); // 各牌の危険度を保存する
                 if (weixian[p] < min) {
                     min = weixian[p];
                     anquan = p;
@@ -311,12 +314,15 @@ module.exports = class Player extends Majiang.Player {
         let paishu = this._suanpai.paishu_all();
         const paijia = this._suanpai.make_paijia(this.shoupai);
         const cmp = (a, b)=> paijia(a) - paijia(b);
+        // 打牌可能なすべての牌に対して処理を行う
         for (let p of this.get_dapai(this.shoupai).reverse().sort(cmp)) {
             if (! dapai) dapai = p;
             let shoupai = this.shoupai.clone().dapai(p);
             if (n_xiangting > 2 && this.xiangting(shoupai) > n_xiangting ||
                 Majiang.Util.xiangting(shoupai) > n_xiangting)
+            // シャンテン戻しの場合
             {
+                // リーチを受けてる場合はシャンテン戻しを選択しない
                 if (anquan) continue;
                 if (n_xiangting < 2) backtrack.push(p);
                 continue;
@@ -340,8 +346,11 @@ module.exports = class Player extends Majiang.Player {
                 }
             }
 
+            // スジ以下の危険度の牌がある場合
             if (min < 6) {
+                // 2シャンテン以前のときは最も安全な牌だけを切る
                 if (n_xiangting >= 2 && weixian[p] > min) continue;
+                // 1シャンテンのときは無スジを切らない
                 if (n_xiangting == 1 && weixian[p] >   5) continue;
             }
 
