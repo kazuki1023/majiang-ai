@@ -153,8 +153,8 @@ module.exports = class Player extends Majiang.Player {
 
             let ev = this.tingpai(shoupai)
                         .map(p => this._suanpai._paishu[p[0]][p[1]]
-                                        * (  p[2] == '+' ? 4
-                                           : p[2] == '-' ? 2
+                                        * (  p[2] == '+' ? 4 // ポンは4倍
+                                           : p[2] == '-' ? 2 // チーは2倍
                                            :               1   ) )
                         .reduce((x, y)=> x + y, 0);
 
@@ -253,31 +253,36 @@ module.exports = class Player extends Majiang.Player {
 
         let n_xiangting = this.xiangting(shoupai);
 
+        // 役あり有効牌それぞれについて副露可能かどうか判定する
         let pai = [];
         for (let p of Majiang.Util.tingpai(shoupai, (s)=>this.xiangting(s))) {
 
             if (n_xiangting > 0) {
 
+                // ポン可能な面子について、そのポンが役ありのシャンテン数を進めているのか確認する
                 for (let m of this.get_peng_mianzi(shoupai, p+'+')) {
                     let new_shoupai = shoupai.clone().fulou(m);
                     if (this.xiangting(new_shoupai) < n_xiangting) {
+                        // 進んでいるなら+のマークをつける
                         pai.push(p+'+');
                         break;
                     }
                 }
-                if (pai[pai.length - 1] == p+'+') continue;
+                if (pai[pai.length - 1] == p+'+') continue; // ポンできたら次の有効牌に進む
 
+                // チー可能な面子について、そのチーが役ありのシャンテン数を進めているのか確認する
                 for (let m of this.get_chi_mianzi(shoupai, p+'-')) {
                     let new_shoupai = shoupai.clone().fulou(m);
                     if (this.xiangting(new_shoupai) < n_xiangting) {
+                        // 進んでいるなら-のマークをつける
                         pai.push(p+'-');
                         break;
                     }
                 }
-                if (pai[pai.length - 1] == p+'-') continue;
+                if (pai[pai.length - 1] == p+'-') continue; // チーできたら次の有効牌に進む
             }
-            pai.push(p);
+            pai.push(p); // チー、ポンができない場合は何もしない
         }
-        return pai;
+        return pai; // 役あり有効牌を返す
     }
 }

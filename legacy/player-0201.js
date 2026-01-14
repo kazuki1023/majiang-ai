@@ -96,18 +96,23 @@ module.exports = class Player extends Majiang.Player {
 
     select_fulou(dapai) {
 
+        // 役ありのシャンテン数を計算
         let n_xiangting = this.xiangting(this.shoupai);
+        // リーチ者がいる場合はテンパイとなる副露はしない
         if (this._model.shoupai.find(s=>s.lizhi) && n_xiangting > 1) return;
 
         let d = ['','+','=','-'][(4 + this._model.lunban - this._menfeng) % 4];
         let p = dapai.p.substr(0,2) + d;
 
+        // 大明槓できるか判断する
         for (let m of this.get_gang_mianzi(this.shoupai, p)) {
             let shoupai = this.shoupai.clone().fulou(m);
+            // シャンテン数が変わらないのならカンをする
             if (this.xiangting(shoupai) == n_xiangting) return m;
         }
 
-        if (n_xiangting == 0) return;
+        // ポン、チーできるか判断する
+        if (n_xiangting == 0) return; // テンパイしているなら鳴かない
         for (let m of this.get_peng_mianzi(this.shoupai, p)
                         .concat(this.get_chi_mianzi(this.shoupai, p)))
         {
@@ -118,10 +123,13 @@ module.exports = class Player extends Majiang.Player {
 
     select_gang() {
 
+        // 役ありシャンテン数を計算する
         let n_xiangting = this.xiangting(this.shoupai);
         if (this._model.shoupai.find(s=>s.lizhi) && n_xiangting > 0) return;
 
+        // カンできるか判断する
         for (let m of this.get_gang_mianzi(this.shoupai)) {
+            // シャンテン数が変わらないのならカンをする
             let shoupai = this.shoupai.clone().gang(m);
             if (this.xiangting(shoupai) == n_xiangting) return m;
         }
@@ -184,11 +192,14 @@ module.exports = class Player extends Majiang.Player {
     }
 
     xiangting(shoupai) {
+        // 面前
         function xiangting_menqian(shoupai) {
             return shoupai.menqian ? Majiang.Util.xiangting(shoupai) : Infinity;
         }
+        // 翻牌
         function xiangting_fanpai(shoupai, zhuangfeng, menfeng, suanpai) {
             let n_fanpai = 0, back;
+            // 場風・自風・三元牌についての役があるかどうか
             for (let n of [ zhuangfeng + 1, menfeng + 1, 5, 6, 7 ]) {
                 if      (shoupai._bingpai.z[n] >= 3) n_fanpai++;
                 else if (shoupai._bingpai.z[n] == 2
@@ -197,7 +208,9 @@ module.exports = class Player extends Majiang.Player {
                     if (m[0] == 'z' && m[1] == n) n_fanpai++;
                 }
             }
+            // 暗刻、明刻がある場合は役があるので、そのままのシャンテン数を返す
             if (n_fanpai) return Majiang.Util.xiangting(shoupai);
+            // 対子がある場合はポンできたと仮定してシャンテン数を返す
             if (back) {
                 let new_shoupai = shoupai.clone();
                 new_shoupai.fulou(back, false);
