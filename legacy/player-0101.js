@@ -99,13 +99,14 @@ module.exports = class Player extends Majiang.Player {
         const suan_weixian = (p)=>{
             let weixian = 0;
             for (let l = 0; l < 4; l++) {
-                if (l == this._menfeng) continue;
-                if (! this._model.shoupai[l].lizhi) continue;
-                let w = this._suanpai.suan_weixian(p, l);
+                if (l == this._menfeng) continue; //自分は対象外
+                if (! this._model.shoupai[l].lizhi) continue; //リーチ者のみ対象
+                let w = this._suanpai.suan_weixian(p, l); // 牌の危険度を取得
                 if (w > weixian) weixian = w;
             }
-            return weixian;
+            return weixian; // 最大の危険度を返す
         };
+        // anquan: 危険度最小の牌 min: その危険度
         let anquan, min = Infinity;
         if (this._model.shoupai.find(s=>s.lizhi)) {
             for (let p of this.get_dapai(this.shoupai)) {

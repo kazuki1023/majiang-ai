@@ -99,7 +99,9 @@ module.exports = class Player extends Majiang.Player {
         let dapai, max = -1;
         let n_xiangting = Majiang.Util.xiangting(this.shoupai);
         const paijia = this._suanpai.make_paijia();
+        // 牌の評価値でソートする
         const cmp = (a, b)=> paijia(a) - paijia(b);
+        // 牌の評価値が低いものから先に切るようにする
         for (let p of this.get_dapai(this.shoupai).reverse().sort(cmp)) {
             if (! dapai) dapai = p;
             let shoupai = this.shoupai.clone().dapai(p);

@@ -83,6 +83,8 @@ module.exports = class SuanPai {
 
     paijia(p) {
 
+        // ドラによる重み付け係数を算出する
+        // ドラでない場合：１、ドラの場合：２、ダブドラの場合：４
         const weight = (s, n)=>{
             if (n < 1 || 9 < n) return 0;
             let rv = 1;
@@ -96,13 +98,14 @@ module.exports = class SuanPai {
         let s = p[0], n = +p[1]||5;
         const min = Math.min, max = Math.max, num = this._paishu[s];
 
-        if (s == 'z') {
+        if (s == 'z') {  // 字牌の場合
             rv = p[1] != '0' ? num[n] * weight(s,n) : 0;
             if (n == this._zhuangfeng + 1) rv *= 2;
             if (n == this._menfeng + 1)    rv *= 2;
             if (5 <= n && n <= 7)          rv *= 2;
         }
         else {
+            // 数牌の場合は残り枚数を考慮して、くっつき可能な牌の枚数を求める
             let left   = (1 <= n-2)             ? min(num[n-2], num[n-1]) : 0;
             let center = (1 <= n-1 && n+1 <= 9) ? min(num[n-1], num[n+1]) : 0;
             let right  =             (n+2 <= 9) ? min(num[n+1], num[n+2]) : 0;
@@ -118,6 +121,7 @@ module.exports = class SuanPai {
                + n_pai[2] * weight(s, n)
                + n_pai[3] * weight(s, n+1)
                + n_pai[4] * weight(s, n+2);
+            // 赤牌分を補正する。赤牌枚数×重み付け係数を追加
             rv += ! num[0] ? 0
                   : n == 7 ? min(num[0], n_pai[0]) * weight(s, n-2)
                   : n == 6 ? min(num[0], n_pai[1]) * weight(s, n-1)
@@ -125,7 +129,7 @@ module.exports = class SuanPai {
                   : n == 4 ? min(num[0], n_pai[3]) * weight(s, n+1)
                   : n == 3 ? min(num[0], n_pai[4]) * weight(s, n+2)
                   :          0;
-            if (p[1] == '0') rv *= 2;
+            if (p[1] == '0') rv *= 2; // 赤牌なら２倍
         }
         rv *= weight(s, n);
 

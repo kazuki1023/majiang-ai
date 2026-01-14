@@ -92,11 +92,13 @@ module.exports = class Player extends Majiang.Player {
 
         let dapai, max = -1;
         let n_xiangting = Majiang.Util.xiangting(this.shoupai);
+        // すべての可能な打牌について評価値を出す
         for (let p of this.get_dapai(this.shoupai).reverse()) {
             if (! dapai) dapai = p;
             let shoupai = this.shoupai.clone().dapai(p);
             if (Majiang.Util.xiangting(shoupai) > n_xiangting) continue;
 
+            // 有効牌の種類数を評価値とする
             let ev = Majiang.Util.tingpai(shoupai).length;
 
             if (ev > max) { max = ev; dapai = p }

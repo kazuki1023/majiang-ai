@@ -135,6 +135,7 @@ module.exports = class Player extends Majiang.Player {
             if (ev > max) { max = ev; dapai = p }
         }
 
+        // リーチ者がいる場合、２シャンテンまたは１シャンテンだけどきりたい牌が危険な場合は安牌を切る
         if (anquan) {
             if (n_xiangting > 1 ||
                 n_xiangting == 1 && suan_weixian(dapai) > 5)  dapai = anquan;

@@ -2,6 +2,7 @@
  *  SuanPai 0101
  *    - suan_weixian()
  *      - 牌の危険度を判定する
+ * ベタオリ
  */
 "use strict";
 
@@ -21,8 +22,8 @@ module.exports = class SuanPai {
         this._menfeng    = 0;
         this._baopai     = [];
 
-        this._dapai = [{},{},{},{}];
-        this._lizhi = [];
+        this._dapai = [{},{},{},{}]; // 現物
+        this._lizhi = []; // リーチ者
     }
 
     decrease(p) {
@@ -52,8 +53,8 @@ module.exports = class SuanPai {
     }
 
     dapai(dapai) {
-        if (dapai.l != this._menfeng) {
-            this.decrease(dapai.p);
+        if (dapai.l != this._menfeng) { // 他者打牌の場合
+            this.decrease(dapai.p); // 打牌をカウントする
             if (dapai.p.substr(-1) == '*') this._lizhi[dapai.l] = true;
         }
         let p = dapai.p[0] + (+dapai.p[1]||5);
@@ -148,11 +149,12 @@ module.exports = class SuanPai {
         return (p)=> paijia[p] ?? (paijia[p] = this.paijia(p));
     }
 
+    // 牌pの手番lに対する危険度を返す
     suan_weixian(p, l) {
 
         let s = p[0], n = +p[1]||5;
 
-        if (this._dapai[l][s+n]) return 0;
+        if (this._dapai[l][s+n]) return 0; // 現物
 
         if (s == 'z') return Math.min(this._paishu[s][n], 3);
         if (n == 1)   return this._dapai[l][s+'4'] ? 3: 6;
