@@ -183,6 +183,7 @@ module.exports = class SuanPai {
                        :                                         1  ) );
     }
 
+    // 牌pが手牌にある時、cをtrueにする
     suan_weixian(p, l, c) {
 
         let s = p[0], n = +p[1]||5;
@@ -192,10 +193,11 @@ module.exports = class SuanPai {
 
         const paishu = this._paishu[s];
 
-        r += paishu[n] - (c ? 0 : 1) == 3 ? (s == 'z' ? 8 : 3)
-           : paishu[n] - (c ? 0 : 1) == 2 ?             3
-           : paishu[n] - (c ? 0 : 1) == 1 ?             1
-           :                                            0;
+        // 対子もしくは刻子に関しては自身の手牌にあるか否かを考慮して危険度を決める
+        r += paishu[n] - (c ? 0 : 1) == 3 ? (s == 'z' ? 8 : 3) // 生牌、ただし字牌の生牌は危険度が高いので8に設定する
+           : paishu[n] - (c ? 0 : 1) == 2 ?             3 // １枚切れ
+           : paishu[n] - (c ? 0 : 1) == 1 ?             1 // 2枚切れ
+           :                                            0; // ラス牌
         if (s == 'z') return r;
 
         r += n - 2 <  1                              ?  0
@@ -215,25 +217,33 @@ module.exports = class SuanPai {
         return r;
     }
 
+    // bingpaiは自身の副露面子以外の手牌
     suan_weixian_all(bingpai) {
 
+        // 相対危険度を格納するハッシュ
         let weixian_all;
         for (let l = 0; l < 4; l++) {
+            // リーチ者のみ危険度を判定する
             if (! this._lizhi[l]) continue;
             if (! weixian_all) weixian_all = {};
+            // すべての牌の絶対危険度weixianとその総和を計算する
             let weixian = {}, sum = 0;
             for (let s of ['m','p','s','z']) {
+                // 各牌の絶対危険度を計算する
                 for (let n = 1; n < this._paishu[s].length; n++) {
                     weixian[s+n] = this.suan_weixian(s+n, l, bingpai[s][n]);
                     sum += weixian[s+n];
                 }
             }
+            // すべての牌の相対危険度を計算する
             for (let p of Object.keys(weixian)) {
+                // 相対危険度を計算する
                 weixian[p] = weixian[p] / (sum || 1) * 100;
                 if (! weixian_all[p]) weixian_all[p] = 0;
                 weixian_all[p] = Math.max(weixian_all[p], weixian[p]);
             }
         }
+        // 計算済みの相対危険度をハッシュから取り出す関数を返す
         if (weixian_all) return (p)=>weixian_all[p[0]+(+p[1]||5)];
     }
 }

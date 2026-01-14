@@ -180,34 +180,44 @@ module.exports = class SuanPai {
                        :                                         1  ) );
     }
 
+    // 牌pの手番lに対する危険度を計算する
     suan_weixian(p, l) {
 
         let s = p[0], n = +p[1]||5;
 
+        // 初期値は0
         let r = 0;
         if (this._dapai[l][s+n]) return r;
 
         const paishu = this._paishu[s];
 
+        // 対子もしくは刻子の場合
+        // 生牌・１枚切れの場合は、単騎＋双碰
         r += paishu[n] >= 2 ? 3
+        // 2枚切れの場合は、単騎のみ
            : paishu[n] == 1 ? 1
+        // 3枚切れの場合、単騎も双碰もない
            :                  0;
         if (s == 'z') return r;
 
-        r += n - 2 <  1                              ?  0
-           : Math.min(paishu[n-2], paishu[n-1]) == 0 ?  0
-           : n - 2 == 1                              ?  3
-           : this._dapai[l][s+(n-3)]                 ?  0
-           :                                           10;
-        r += n - 1 <  1                              ?  0
-           : n + 1 >  9                              ?  0
-           : Math.min(paishu[n-1], paishu[n+1]) == 0 ?  0
-           :                                            3;
-        r += n + 2 >  9                              ?  0
-           : Math.min(paishu[n+1], paishu[n+2]) == 0 ?  0
-           : n + 2 == 9                              ?  3
-           : this._dapai[l][s+(n+3)]                 ?  0
-           :                                           10;
+        // n-2, n-1, n の順子
+        r += n - 2 <  1                              ?  0 // 範囲外
+           : Math.min(paishu[n-2], paishu[n-1]) == 0 ?  0 // カベ
+           : n - 2 == 1                              ?  3 // 辺張
+           : this._dapai[l][s+(n-3)]                 ?  0 // スジ
+           :                                           10;// 両面
+        // n-1, n, n+1 の順子
+        r += n - 1 <  1                              ?  0 // 範囲外
+           : n + 1 >  9                              ?  0 // 範囲外
+           : Math.min(paishu[n-1], paishu[n+1]) == 0 ?  0 // カベ
+           :                                            3; // 嵌張
+        // n, n+1, n+2 の順子
+        r += n + 2 >  9                              ?  0 // 範囲外
+           : Math.min(paishu[n+1], paishu[n+2]) == 0 ?  0 // カベ
+           : n + 2 == 9                              ?  3 // 辺張
+           : this._dapai[l][s+(n+3)]                 ?  0 // スジ
+           :                                           10; // 両面
+        // 危険度を返す
         return r;
     }
 }

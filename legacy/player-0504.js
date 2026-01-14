@@ -4,6 +4,7 @@
 "use strict";
 
 const Majiang = require('@kobalab/majiang-core');
+// 親のリーチの危険度を1.4倍にする
 const SuanPai = require('./suanpai-0504');
 
 const width = [12, 12*6, 12*6*3];

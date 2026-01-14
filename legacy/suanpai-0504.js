@@ -226,6 +226,7 @@ module.exports = class SuanPai {
                 }
             }
             for (let p of Object.keys(weixian)) {
+                // リーチを掛けているものが親の場合は危険度を1.4倍にする
                 weixian[p] = weixian[p] / (sum || 1) * 100
                                                      * (l == 0 ? 1.40 : 1);
                 if (! weixian_all[p]) weixian_all[p] = 0;

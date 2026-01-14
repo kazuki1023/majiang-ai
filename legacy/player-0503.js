@@ -289,10 +289,13 @@ module.exports = class Player extends Majiang.Player {
     select_dapai(info) {
 
         let anquan, min = Infinity;
+        // 相対危険度を計算し、それを取り出す関数を取得する
         const weixian = this._suanpai.suan_weixian_all(this.shoupai._bingpai);
         if (weixian) {
+            // 打牌可能なすべての牌に対して処理を行う
             for (let p of this.get_dapai(this.shoupai)) {
                 if (weixian(p) < min) {
+                    // 最低の危険度をminに、その時の牌をanquanに設定する
                     min = weixian(p);
                     anquan = p;
                 }
@@ -333,16 +336,25 @@ module.exports = class Player extends Majiang.Player {
                 }
             }
 
+            // 危険度最低（min)の牌は常に切っていいので、それ以外の牌を切れるかどうか判定する
             if (weixian && weixian(p) > min) {
+                // 危険度が13.5以上の牌全押しでも切らない
+                // 通っていないスジが残り4本で待ちがこの両面8種に限られている時より、ちょっと高いぐらい
                 if (weixian(p) >= 13.5) continue;
+                // 愚形
                 if (n_xiangting > 2 ||  n_xiangting > 0 && ev < 300) {
+                    // 危険度8.0以上の牌は切らない
                     if (weixian(p) >= 8.0) continue;
+                    // 危険度が3.0未満の安全牌があるなら切らない
                     if (min < 3.0) continue;
                 }
                 else if (n_xiangting  > 0 && ev < 1200 ||
                          n_xiangting == 0 && ev <  200)
+                // 好形
                 {
+                    // 危険度8.0以上の牌は切らない
                     if (weixian(p) >= 8.0) continue;
+                    // 危険度3.0未満の安全牌があるなら危険牌切らない
                     if (min < 3.0 && weixian(p) >= 3.0) continue;
                 }
             }

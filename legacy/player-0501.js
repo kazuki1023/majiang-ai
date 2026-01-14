@@ -342,10 +342,19 @@ module.exports = class Player extends Majiang.Player {
                 }
             }
 
+            // スジ以下の危険度の牌がある場合
+            // 両面の可能性が残っている危険度10以上が無スジ、10未満がスジに該当する
             if (min < 10) {
+                // 3シャンテン以前のときは最も安全な牌だけを切る
                 if (n_xiangting  > 2 &&              weixian[p] > min) continue;
+                // 1シャンテン以前で評価値が300未満のときはもっとも安全な牌だけを切る
+                // 好形と愚形の閾値を300に設定した。300以上は回し打ち、未満だったらベタオリ
                 if (n_xiangting  > 0 && ev <  300 && weixian[p] > min) continue;
+                // 1シャンテン以前は評価値1200未満のときは無スジを切らない
+                // 超好形と好形の閾値を1200に設定した。1200以上の場合は全押し
                 if (n_xiangting  > 0 && ev < 1200 && weixian[p] >= 10) continue;
+                // テンパイしていても評価値200未満のときは無スジを切らない
+                // 超好形と好形の閾値を200に設定した。200以上の場合は全押し
                 if (n_xiangting == 0 && ev <  200 && weixian[p] >= 10) continue;
             }
 
